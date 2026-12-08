@@ -86,7 +86,7 @@ export async function deleteEmail(address: string, token: string, id: string): P
 }
 
 export async function createEmailAddress(username: string, turnstileToken: string): Promise<Session> {
-  const res = await fetch(`${API_BASE}/api/emails`, {
+  const res = await fetch("/api/emails", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, turnstile_token: turnstileToken }),
