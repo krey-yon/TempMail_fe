@@ -6,16 +6,30 @@ import { themeStore, useTheme } from "@/lib/stores";
 export function ThemeToggle() {
   const theme = useTheme();
   const next = theme === "dark" ? "light" : "dark";
-  const Icon = theme === "dark" ? Sun : MoonStars;
   return (
     <button
       type="button"
       onClick={() => themeStore.set(next)}
       aria-label={`Switch to ${next} theme`}
       title={`Switch to ${next} theme`}
-      className="grid size-9 place-items-center rounded-full text-ink-2 transition-colors hover:bg-raised hover:text-ink"
+      className="t-press-icon t-hover-surface t-touch-target grid size-9 place-items-center rounded-full text-ink-2"
     >
-      <Icon size={18} weight="regular" />
+      <span className="grid size-[18px] place-items-center">
+        <span
+          data-visible={theme === "dark" ? "true" : "false"}
+          className="t-icon-swap"
+          style={theme === "dark" ? undefined : { transform: "scale(0.84) rotate(-40deg)" }}
+        >
+          <Sun size={18} weight="regular" />
+        </span>
+        <span
+          data-visible={theme === "light" ? "true" : "false"}
+          className="t-icon-swap"
+          style={theme === "light" ? undefined : { transform: "scale(0.84) rotate(40deg)" }}
+        >
+          <MoonStars size={18} weight="regular" />
+        </span>
+      </span>
     </button>
   );
 }

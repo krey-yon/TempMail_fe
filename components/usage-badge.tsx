@@ -43,12 +43,24 @@ export function UsageBadge() {
   }, []);
 
   return (
-    <p role="status" aria-atomic="true" className="mt-5 flex w-fit items-center gap-2 rounded-full border border-line bg-raised px-3 py-1.5 font-mono text-[11px] text-ink-2 tiny:mt-2">
+    <p
+      role="status"
+      aria-atomic="true"
+      className="surface-card mt-5 inline-flex min-h-8 w-fit items-center gap-2 rounded-full py-1.5 pr-3 pl-2.5 font-mono text-[11px] text-ink-2 tiny:mt-2.5"
+    >
       <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-stamp" />
       {typeof usage === "number" ? (
-        <span><span className="tabular-nums">{countFormat.format(usage)}</span> temporary {usage === 1 ? "inbox" : "inboxes"} created</span>
+        <span className="t-reveal">
+          <span className="font-medium text-ink tabular-nums">{countFormat.format(usage)}</span>{" "}
+          temporary {usage === 1 ? "inbox" : "inboxes"} created
+        </span>
+      ) : usage === "loading" ? (
+        <span className="inline-flex items-center gap-2">
+          <span className="sr-only">Loading inbox count</span>
+          <span aria-hidden className="t-skeleton inline-block h-2.5 w-36 rounded-full" />
+        </span>
       ) : (
-        <span>{usage === "loading" ? "Loading inbox count…" : "Inbox count unavailable"}</span>
+        <span className="text-ink-3">Inbox count unavailable</span>
       )}
     </p>
   );

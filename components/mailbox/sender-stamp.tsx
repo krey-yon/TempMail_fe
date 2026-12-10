@@ -14,7 +14,7 @@ export function SenderStamp({ sender, className }: { sender: Sender; className?:
   return (
     <span aria-hidden data-morph="stamp" className={cn("perforated inline-block shrink-0 bg-paper", className)}>
       <span
-        className="grid size-full place-items-center font-display text-[1.15em] leading-none text-white italic"
+        className="grid size-full place-items-center font-display text-[1.15em] leading-none text-white italic shadow-[inset_0_0_0_1px_rgb(255_255_255/0.16)]"
         style={{ backgroundColor: inkFor(sender.address) }}
       >
         {senderLabel(sender).charAt(0).toUpperCase()}

@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
-import { ArrowLeft, Copy, Trash } from "@phosphor-icons/react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, Check, Copy, Trash } from "@phosphor-icons/react";
 import { Postmark } from "@/components/postmark";
 import { SenderStamp } from "@/components/mailbox/sender-stamp";
 import { Ago } from "@/components/mailbox/inbox-list";
 import { buildEmailDocument, linkify } from "@/lib/email-document";
 import { fullDate } from "@/lib/format";
 import { senderLabel, type Mail, type MailBody } from "@/lib/mail";
+import { cn } from "@/lib/utils";
 
 type Props = {
   mail: Mail | null;
@@ -22,20 +23,28 @@ export function Reader({ mail, address, hasMail, onBack, onDelete, onCopy }: Pro
   if (!mail) return <EmptyReader address={address} hasMail={hasMail} onCopy={onCopy} />;
 
   return (
-    <article aria-label="Message" className="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-line bg-raised">
-      <header data-reader-header className="shrink-0 border-b border-line px-4 pt-3 pb-4 sm:px-6 sm:pt-4">
+    <article aria-label="Message" className="surface-card flex h-full min-h-0 flex-col overflow-hidden rounded-[20px]">
+      <header data-reader-header className="shrink-0 border-b border-line-subtle px-4 pt-3 pb-4 sm:px-6 sm:pt-4">
         <div className="flex items-center gap-3">
-          <button type="button" onClick={onBack} aria-label="Back to inbox" className="-ml-1.5 grid size-9 place-items-center rounded-lg text-ink-2 hover:bg-desk hover:text-ink md:hidden">
+          <button
+            type="button"
+            onClick={onBack}
+            aria-label="Back to inbox"
+            className="t-press-icon t-hover-desk t-touch-target -ml-1.5 grid size-9 shrink-0 place-items-center rounded-[10px] text-ink-2 md:hidden"
+          >
             <ArrowLeft size={18} />
           </button>
           <SenderStamp sender={mail.from} className="size-10 text-lg" />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[15px] font-semibold">{senderLabel(mail.from)}</p>
+            <div className="flex items-baseline justify-between gap-2">
+              <p className="truncate text-[15px] font-semibold text-ink">{senderLabel(mail.from)}</p>
+              <Ago time={mail.receivedAt} className="shrink-0 font-mono text-[11px] text-ink-3 tabular-nums sm:hidden" />
+            </div>
             <p className="truncate font-mono text-[11.5px] text-ink-3">{mail.from.address}</p>
           </div>
           <div className="hidden text-right sm:block">
-            <Ago time={mail.receivedAt} className="block font-mono text-[11px] text-ink-2" />
-            <p className="font-mono text-[10.5px] text-ink-3" suppressHydrationWarning>
+            <Ago time={mail.receivedAt} className="block font-mono text-[11px] text-ink-2 tabular-nums" />
+            <p className="font-mono text-[10.5px] text-ink-3 tabular-nums" suppressHydrationWarning>
               {fullDate(mail.receivedAt)}
             </p>
           </div>
@@ -44,16 +53,20 @@ export function Reader({ mail, address, hasMail, onBack, onDelete, onCopy }: Pro
             onClick={() => onDelete(mail.id)}
             aria-label="Delete message"
             title="Delete (⌫)"
-            className="grid size-9 place-items-center rounded-lg text-ink-2 hover:bg-desk hover:text-stamp"
+            className="t-press-icon t-hover-danger t-touch-target grid size-9 shrink-0 place-items-center rounded-[10px] text-ink-2"
           >
             <Trash size={17} />
           </button>
         </div>
-        <h2 data-morph="subject" className="mt-3 line-clamp-2 font-display text-[clamp(1.35rem,2.4vw,1.9rem)] leading-[1.15] tracking-[-0.01em]">
+        <h2
+          data-morph="subject"
+          className="mt-3 line-clamp-2 font-display text-[clamp(1.35rem,2.4vw,1.9rem)] leading-[1.15] tracking-[-0.01em] text-balance"
+        >
           {mail.subject ?? <em className="text-ink-3">No subject</em>}
         </h2>
       </header>
-      <div className="min-h-0 flex-1 p-2 sm:p-3">
+      {/* Concentric geometry: outer 20px = p-2 (8px) + inner 12px (rounded-xl) */}
+      <div className="min-h-0 flex-1 p-2">
         <Body key={mail.id} body={mail.body} title={mail.subject ?? "Message"} />
       </div>
     </article>
@@ -61,7 +74,11 @@ export function Reader({ mail, address, hasMail, onBack, onDelete, onCopy }: Pro
 }
 
 function Body({ body, title }: { body: MailBody; title: string }) {
-  return body.kind === "html" ? <HtmlBody html={body.html} title={title} /> : <TextBody text={body.text} />;
+  return (
+    <div className="t-reveal size-full">
+      {body.kind === "html" ? <HtmlBody html={body.html} title={title} /> : <TextBody text={body.text} />}
+    </div>
+  );
 }
 
 /** Fixed-width email layouts (usually 600–700px) shrink to fit. Anything wider is real data and scrolls sideways. */
@@ -90,7 +107,7 @@ function HtmlBody({ html, title }: { html: string; title: string }) {
   }, []);
 
   return (
-    <div className="flex size-full flex-col overflow-hidden rounded-xl bg-white shadow-[0_1px_0_rgb(0_0_0/0.04),0_12px_30px_-18px_rgb(0_0_0/0.5)] dark:brightness-[0.94]">
+    <div className="surface-paper flex size-full flex-col overflow-hidden rounded-xl bg-white dark:brightness-[0.94]">
       <div aria-hidden className="airmail h-1 shrink-0 opacity-90" />
       {/* Scripts stay blocked (no allow-scripts, plus a CSP in the document). allow-same-origin only lets us measure for fit-to-width. */}
       <iframe
@@ -109,14 +126,20 @@ function HtmlBody({ html, title }: { html: string; title: string }) {
 function TextBody({ text }: { text: string }) {
   const segments = useMemo(() => linkify(text), [text]);
   return (
-    <div className="scroll-quiet size-full overflow-auto rounded-xl border border-line bg-sheet px-5 py-5 sm:px-7">
+    <div className="scroll-quiet surface-paper size-full overflow-auto rounded-xl bg-sheet px-5 py-5 sm:px-7">
       <pre className="font-mono text-[13.5px] leading-[1.7] break-words whitespace-pre-wrap text-ink">
         {text.length === 0 ? (
           <em className="text-ink-3">This message has no body.</em>
         ) : (
           segments.map((s, i) =>
             s.kind === "link" ? (
-              <a key={i} href={s.href} target="_blank" rel="noopener noreferrer" className="break-all text-air underline decoration-air/40 underline-offset-2 hover:decoration-air">
+              <a
+                key={i}
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="break-all text-air underline decoration-air/45 underline-offset-2 transition-colors hover:decoration-air"
+              >
                 {s.value}
               </a>
             ) : (
@@ -138,22 +161,45 @@ const KEYS: [string, string][] = [
 ];
 
 function EmptyReader({ address, hasMail, onCopy }: { address: string; hasMail: boolean; onCopy: () => void }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = () => {
+    onCopy();
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1400);
+  };
+
   return (
-    <div className="relative flex h-full min-h-0 flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-line p-8 text-center">
+    <div className="relative flex h-full min-h-0 flex-col items-center justify-center overflow-hidden rounded-[20px] border border-dashed border-line-strong p-8 text-center">
       <Postmark className="animate-stamp mb-6 w-52 text-ink-3 opacity-60 [--tilt:-8deg] short:mb-3 short:w-40" />
       {hasMail ? (
         <>
-          <h2 className="font-display text-3xl">Pick a letter.</h2>
-          <p className="mt-2 text-sm text-ink-2">Choose a message on the left to read it here.</p>
+          <h2 className="font-display text-3xl text-balance">Pick a letter.</h2>
+          <p className="mt-2 text-sm text-pretty text-ink-2">Choose a message on the left to read it here.</p>
         </>
       ) : (
         <>
-          <h2 className="font-display text-3xl">Your address is live.</h2>
-          <p className="mt-2 max-w-sm text-sm leading-relaxed text-ink-2">
+          <h2 className="font-display text-3xl text-balance">Your address is live.</h2>
+          <p className="mt-2 max-w-sm text-sm leading-relaxed text-pretty text-ink-2">
             Anything sent to <span className="font-mono text-ink">{address}</span> lands here. We check every ten seconds.
           </p>
-          <button type="button" onClick={onCopy} className="mt-5 flex h-10 items-center gap-2 rounded-lg bg-ink px-4 text-sm font-medium text-desk hover:opacity-90">
-            <Copy size={16} /> Copy address
+          {/* Optical padding: 14px icon side / 16px text side */}
+          <button
+            type="button"
+            onClick={handleCopy}
+            className={cn(
+              "t-press t-touch-target mt-5 inline-grid h-10 items-center rounded-[10px] pr-4 pl-3.5 text-sm font-medium",
+              copied ? "bg-stamp text-stamp-ink shadow-(--shadow-button-primary)" : "t-hover-neutral bg-ink text-desk",
+            )}
+          >
+            <span data-visible={!copied ? "true" : "false"} className="t-icon-swap gap-2">
+              <Copy size={16} />
+              <span>Copy address</span>
+            </span>
+            <span data-visible={copied ? "true" : "false"} className="t-icon-swap gap-2">
+              <Check size={16} weight="bold" />
+              <span>Copied</span>
+            </span>
           </button>
         </>
       )}
@@ -161,7 +207,7 @@ function EmptyReader({ address, hasMail, onCopy }: { address: string; hasMail: b
         {KEYS.map(([key, action]) => (
           <div key={key} className="flex items-center gap-1.5">
             <dt>
-              <kbd className="rounded border border-line bg-raised px-1.5 py-0.5 font-mono text-[10.5px] text-ink-2">{key}</kbd>
+              <kbd className="kbd-cap rounded-md px-1.5 py-0.5 font-mono text-[10.5px] text-ink-2">{key}</kbd>
             </dt>
             <dd>{action}</dd>
           </div>

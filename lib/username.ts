@@ -2,9 +2,9 @@ export const DOMAIN = "xelio.me";
 
 export function usernameProblem(username: string): string | null {
   if (username.length === 0) return null;
-  if (!/^[a-z0-9_-]+$/.test(username)) return "Use a–z, 0–9, hyphen or underscore";
-  if (username.length < 3) return "At least 3 characters";
-  if (username.length > 32) return "At most 32 characters";
+  if (!/^[a-z0-9_-]+$/.test(username)) return "Use a–z, 0–9, hyphen, or underscore.";
+  if (username.length < 3) return "At least 3 characters.";
+  if (username.length > 32) return "At most 32 characters.";
   return null;
 }
 

@@ -1,7 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
-import { ArrowRight, DiceFive, SpinnerGap } from "@phosphor-icons/react";
+import { useActionState, useEffect, useRef, useState, type CSSProperties } from "react";
+import { ArrowRight, DiceFive, SpinnerGap, X } from "@phosphor-icons/react";
 import { Envelope } from "@/components/envelope";
 import { Turnstile, type TurnstileHandle } from "@/components/turnstile";
 import { UsageBadge } from "@/components/usage-badge";
@@ -15,9 +15,11 @@ type Failure = { username: string; message: string } | null;
 
 const CHECK_AGAIN = "Complete the verification check, then try again.";
 const CHECK_FAILED = "Verification failed. Complete the check and try again.";
-const CHECK_DOWN = "Verification is temporarily unavailable, try again in a moment.";
+const CHECK_DOWN = "Verification is temporarily unavailable. Try again in a moment.";
 const WIDGET_MISSING = "Could not load the verification widget.";
 const TOKEN_WAIT_MS = 10_000;
+
+const stage = (index: number) => ({ "--stage": index }) as CSSProperties;
 
 function turnstileToken(form: HTMLFormElement | null): string {
   return form?.querySelector<HTMLInputElement>('[name="cf-turnstile-response"]')?.value.trim() ?? "";
@@ -57,7 +59,7 @@ function inlineError(error: unknown): string {
 
 async function create(formData: FormData, form: HTMLFormElement | null): Promise<Failure> {
   const username = String(formData.get("username") ?? "");
-  const problem = username ? usernameProblem(username) : "Pick a username first";
+  const problem = username ? usernameProblem(username) : "Pick a username first.";
   if (problem) return { username, message: problem };
 
   const token = turnstileToken(form);
@@ -90,6 +92,7 @@ const FEATURES = ["No sign-up", "24-hour inbox", "Delete any time"];
 
 export function Landing() {
   const [username, setUsername] = useState("");
+  const [diceSpin, setDiceSpin] = useState(0);
   const [turnstileToken, setTurnstileToken] = useState("");
   const [widgetMissing, setWidgetMissing] = useState(false);
   const turnstile = useRef<TurnstileHandle>(null);
@@ -109,100 +112,162 @@ export function Landing() {
     (widgetMissing ? WIDGET_MISSING : null) ??
     (failure?.username === username ? failure.message : null);
 
-  return (
-    <main data-landing className="grid min-h-0 flex-1 grid-cols-1 items-center gap-8 overflow-hidden px-5 pb-6 sm:px-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16 lg:px-16 lg:pb-10">
-      <section className="mx-auto w-full max-w-xl lg:mx-0">
-        <Envelope
-          username={username}
-          className="mb-7 max-w-[300px] rotate-1 short:hidden lg:hidden"
-        />
-        <p className="mb-4 font-mono text-[11px] tracking-[0.2em] text-ink-2 uppercase tiny:mb-2">
-          <span className="text-stamp">Xelio</span> · Temporary email
-        </p>
-        <h1 className="font-display text-[clamp(2.5rem,6.4vw,5.75rem)] leading-[0.92] font-normal tracking-[-0.025em] tiny:text-[2.35rem]">
-          Mail that <em className="text-stamp">forgets</em> you were here.
-        </h1>
-        <p className="mt-5 max-w-md text-[15px] leading-relaxed text-ink-2 sm:text-base tiny:mt-3 tiny:text-sm">
-          Catch the code. Skip the spam. Gone in 24 hours.
-        </p>
+  const rollUsername = () => {
+    setUsername(randomUsername());
+    setDiceSpin((n) => n + 1);
+  };
 
-        <form ref={formRef} action={submit} noValidate className="mt-8 tiny:mt-5" aria-label="Create an address">
-          <div className="flex flex-col gap-2.5">
-            <div
-              data-morph-fallback="addr-card"
-              className={cn(
-                "flex h-13 min-w-0 items-center rounded-xl border bg-raised pr-1.5 pl-4 transition-[border-color,box-shadow] focus-within:border-ink-2 focus-within:shadow-[0_0_0_4px_var(--glow)]",
-                message ? "border-stamp" : "border-line",
-              )}
-            >
-              <label htmlFor="username" className="sr-only">
-                Username
-              </label>
-              <input
-                ref={input}
-                data-morph-fallback="addr-text"
-                id="username"
-                name="username"
-                value={username}
-                onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/\s/g, ""))}
-                placeholder="yourname"
-                autoComplete="off"
-                autoCapitalize="none"
-                spellCheck={false}
-                maxLength={40}
-                disabled={pending}
-                aria-invalid={message ? true : undefined}
-                aria-describedby="username-note"
-                className="min-w-0 flex-1 bg-transparent font-mono text-[15px] text-ink outline-none placeholder:text-ink-3 focus-visible:outline-none"
-              />
-              <span className="shrink-0 font-mono text-[15px] text-ink-3">@{DOMAIN}</span>
-              <button
-                type="button"
-                onClick={() => setUsername(randomUsername())}
-                disabled={pending}
-                aria-label="Suggest a random username"
-                title="Suggest a random username"
-                className="ml-2 grid size-10 shrink-0 place-items-center rounded-lg text-ink-2 transition hover:bg-desk hover:text-ink active:rotate-45"
+  const clearUsername = () => {
+    setUsername("");
+    input.current?.focus();
+  };
+
+  return (
+    <main id="main-content" data-landing className="scroll-quiet min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-10 lg:px-16 lg:py-8">
+      <div className="mx-auto grid min-h-full max-w-6xl grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
+        <section className="mx-auto w-full max-w-xl lg:mx-0">
+          <div className="t-stage" style={stage(0)}>
+            <Envelope
+              username={username}
+              className="mb-6 max-w-[290px] rotate-1 short:hidden lg:hidden"
+            />
+            <p className="mb-3.5 font-mono text-[11px] tracking-[0.2em] text-ink-2 uppercase tiny:mb-2">
+              <span className="text-stamp">Xelio</span> · Temporary email
+            </p>
+            <h1 className="font-display text-[clamp(2.45rem,6vw,5.4rem)] leading-[0.94] font-normal tracking-[-0.025em] text-balance tiny:text-[2.25rem]">
+              Mail that <em className="text-stamp">forgets</em> you were here.
+            </h1>
+          </div>
+
+          <p className="t-stage mt-5 max-w-md text-[15px] leading-relaxed text-pretty text-ink-2 sm:text-base tiny:mt-3 tiny:text-sm" style={stage(1)}>
+            Catch the code. Skip the spam. Gone in 24 hours.
+          </p>
+
+          <form
+            ref={formRef}
+            action={submit}
+            noValidate
+            className="t-stage mt-7 tiny:mt-5"
+            style={stage(2)}
+            aria-label="Create an address"
+          >
+            <div className="flex flex-col gap-3">
+              {/* Outer radius 16px = inner control radius 10px + 6px padding */}
+              <div
+                data-morph-fallback="addr-card"
+                data-invalid={message ? "true" : undefined}
+                className="landing-input-shell flex min-h-14 min-w-0 items-center gap-1.5 rounded-2xl bg-raised p-1.5 pl-4"
               >
-                <DiceFive size={20} />
+                <label htmlFor="username" className="sr-only">
+                  Username
+                </label>
+                <input
+                  ref={input}
+                  data-morph-fallback="addr-text"
+                  id="username"
+                  name="username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/\s/g, ""))}
+                  placeholder="yourname"
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  maxLength={40}
+                  disabled={pending}
+                  aria-invalid={message ? true : undefined}
+                  aria-describedby="username-note"
+                  className="min-w-0 flex-1 bg-transparent font-mono text-[15px] text-ink outline-none placeholder:text-ink-3 focus-visible:outline-none"
+                />
+                <span className="shrink-0 font-mono text-[14.5px] text-ink-3 select-none">@{DOMAIN}</span>
+                {username && !pending ? (
+                  <button
+                    type="button"
+                    onClick={clearUsername}
+                    aria-label="Clear username"
+                    title="Clear username"
+                    className="t-press-icon t-hover-desk t-touch-target grid size-9 shrink-0 place-items-center rounded-[10px] text-ink-3"
+                  >
+                    <X size={15} weight="bold" />
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={rollUsername}
+                  disabled={pending}
+                  aria-label="Suggest a random username"
+                  title="Suggest a random username"
+                  className="t-press-icon t-hover-desk t-touch-target grid size-10 shrink-0 place-items-center rounded-[10px] text-ink-2 disabled:opacity-45"
+                >
+                  <DiceFive
+                    size={20}
+                    className="transition-transform duration-300 ease-(--ease-out-quart)"
+                    style={{ transform: `rotate(${diceSpin * 90}deg)` }}
+                  />
+                </button>
+              </div>
+
+              <Turnstile ref={turnstile} onToken={setTurnstileToken} onWidgetMissing={setWidgetMissing} />
+
+              <button
+                type="submit"
+                disabled={pending || !turnstileToken}
+                title={turnstileToken ? undefined : "Complete the verification check first"}
+                className="t-press t-hover-primary btn-primary-stamp group inline-grid h-12 w-full items-center justify-center self-start rounded-xl pr-[18px] pl-5 text-[15px] font-medium disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+              >
+                <span
+                  data-visible={!pending ? "true" : "false"}
+                  className="t-icon-swap gap-2"
+                >
+                  <span>Open inbox</span>
+                  <ArrowRight size={17} className="t-nudge-icon t-hover-nudge-right transition-transform group-hover:translate-x-0.5" />
+                </span>
+                <span
+                  data-visible={pending ? "true" : "false"}
+                  className="t-icon-swap gap-2"
+                >
+                  <SpinnerGap size={17} className="animate-spin" />
+                  <span>Opening…</span>
+                </span>
               </button>
             </div>
-            <Turnstile ref={turnstile} onToken={setTurnstileToken} onWidgetMissing={setWidgetMissing} />
-            <button
-              type="submit"
-              disabled={pending || !turnstileToken}
-              title={turnstileToken ? undefined : "Complete the verification check first"}
-              className="group flex h-13 w-full items-center justify-center gap-2 self-start rounded-xl bg-stamp px-6 font-medium text-stamp-ink transition hover:brightness-110 active:translate-y-px disabled:opacity-70 sm:w-auto"
-            >
-              {pending ? <SpinnerGap size={18} className="animate-spin" /> : null}
-              {pending ? "Opening" : "Open inbox"}
-              {!pending && <ArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" />}
-            </button>
+
+            <div className="mt-2.5 flex min-h-5 items-baseline justify-between gap-3">
+              <p
+                id="username-note"
+                role={message ? "alert" : undefined}
+                className={cn("text-sm text-pretty", message ? "text-stamp" : "text-ink-3")}
+              >
+                {message ?? "3–32 characters: a–z, 0–9, hyphen, underscore."}
+              </p>
+              {widgetMissing ? (
+                <button
+                  type="button"
+                  onClick={() => turnstile.current?.reload()}
+                  className="t-press t-touch-target shrink-0 rounded-md px-2 py-0.5 text-sm font-medium text-stamp"
+                >
+                  Retry
+                </button>
+              ) : null}
+            </div>
+          </form>
+
+          <div className="t-stage" style={stage(3)}>
+            <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[11px] tracking-[0.12em] text-ink-2 uppercase tiny:hidden">
+              {FEATURES.map((f) => (
+                <li key={f} className="flex items-center gap-2">
+                  <span aria-hidden className="size-1 rotate-45 bg-stamp" />
+                  {f}
+                </li>
+              ))}
+            </ul>
+            <UsageBadge />
           </div>
-          <p id="username-note" role={message ? "alert" : undefined} className={cn("mt-2.5 min-h-5 text-sm", message ? "text-stamp" : "text-ink-3")}>
-            {message ?? "3–32 characters: a–z, 0–9, hyphen, underscore"}
-          </p>
-          {widgetMissing ? (
-            <button type="button" onClick={() => turnstile.current?.reload()} className="mt-1 text-sm font-medium text-stamp">
-              Retry
-            </button>
-          ) : null}
-        </form>
+        </section>
 
-        <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[11px] tracking-[0.12em] text-ink-2 uppercase tiny:hidden">
-          {FEATURES.map((f) => (
-            <li key={f} className="flex items-center gap-2">
-              <span aria-hidden className="size-1 rotate-45 bg-stamp" />
-              {f}
-            </li>
-          ))}
-        </ul>
-        <UsageBadge />
-      </section>
-
-      <aside aria-hidden className="hidden lg:block">
-        <Envelope username={username} className="max-w-[620px]" />
-      </aside>
+        <aside aria-hidden className="t-stage hidden lg:block" style={stage(2)}>
+          <Envelope username={username} className="max-w-[600px]" />
+        </aside>
+      </div>
     </main>
   );
 }

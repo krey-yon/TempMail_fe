@@ -26,7 +26,7 @@ const row = (id: string | null) => (id ? document.getElementById(mailDomId(id)) 
 const readerHeader = () => document.querySelector("[data-reader-header]");
 
 export function Mailbox({ session }: { session: Session }) {
-  const { address, token } = session;
+  const { address, token, created_at: createdAt } = session;
   const notify = useToast();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [arrivals, setArrivals] = useState(0);
@@ -64,6 +64,7 @@ export function Mailbox({ session }: { session: Session }) {
   };
 
   const close = () => {
+    if (!selectedId) return;
     const id = selectedId;
     morph(() => setSelectedId(null), { from: letterPairs(readerHeader()), to: () => letterPairs(row(id)), direction: "back" });
   };
@@ -113,7 +114,7 @@ export function Mailbox({ session }: { session: Session }) {
       case "ArrowUp":
         return move(index === -1 ? 0 : index - 1);
       case "Escape":
-        return setSelectedId(null);
+        return close();
       case "r":
         return refresh();
       case "c":
@@ -144,11 +145,20 @@ export function Mailbox({ session }: { session: Session }) {
 
   return (
     <main
+      id="main-content"
       data-view={selected ? "reader" : "list"}
-      className="group/mailbox grid min-h-0 flex-1 grid-cols-1 gap-3 px-3 pb-3 sm:px-4 sm:pb-4 md:grid-cols-[minmax(300px,380px)_minmax(0,1fr)] lg:gap-4"
+      className="group/mailbox grid min-h-0 flex-1 grid-cols-1 gap-3 px-3 pt-3 pb-3 sm:px-4 sm:pt-4 sm:pb-4 md:grid-cols-[minmax(300px,380px)_minmax(0,1fr)] lg:gap-4"
     >
       <div className="flex min-h-0 flex-col gap-3 max-md:group-data-[view=reader]/mailbox:hidden lg:gap-4">
-        <AddressCard address={address} poll={poll} online={online} onCopy={() => copy(false)} onRefresh={refresh} onDelete={deleteAddress} />
+        <AddressCard
+          address={address}
+          createdAt={createdAt}
+          poll={poll}
+          online={online}
+          onCopy={() => copy(false)}
+          onRefresh={refresh}
+          onDelete={deleteAddress}
+        />
         <InboxList mails={mails} unread={unread} arrivals={arrivals} selectedId={selectedId} onSelect={open} onDelete={deleteMail} />
       </div>
       <div className="min-h-0 max-md:group-data-[view=list]/mailbox:hidden">
