@@ -28,30 +28,30 @@ export function InboxList({ mails, unread, arrivals, selectedId, onSelect, onDel
 
   return (
     <section aria-label="Inbox" className="surface-card flex min-h-0 flex-1 flex-col overflow-hidden rounded-[20px]">
-      <header className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-line-subtle px-4 font-mono text-[10.5px] tracking-[0.18em] uppercase">
-        <div className="flex items-center gap-2.5">
-          <h2 className="text-ink-2">
-            Inbox <span className="text-ink-3 tabular-nums">· {totalCount}</span>
-          </h2>
+      <header className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-line-subtle px-4 font-mono text-[11px] tracking-[0.14em] uppercase">
+        <h2 className="shrink-0 text-ink-2">
+          Inbox <span className="text-ink-3 tabular-nums">· {totalCount}</span>
+        </h2>
+
+        <div className="flex items-center gap-2">
           {totalCount > 0 && (
             <FilterTabs filter={filter} onChange={setFilter} unreadCount={unread.size} />
           )}
-        </div>
-
-        {unread.size > 0 && (
-          <span className="relative">
-            {arrivals > 0 && <ArrivalDrip key={arrivals} />}
-            <span
-              key={arrivals}
-              className={cn(
-                "relative block rounded-full bg-stamp px-2 py-0.5 text-stamp-ink tabular-nums",
-                arrivals > 0 && "animate-[badge-squash_720ms_ease-out] motion-reduce:animate-none",
-              )}
-            >
-              {unread.size} new
+          {unread.size > 0 && (
+            <span className="relative">
+              {arrivals > 0 && <ArrivalDrip key={arrivals} />}
+              <span
+                key={arrivals}
+                className={cn(
+                  "relative block rounded-full bg-stamp px-2 py-0.5 text-[10.5px] font-medium tracking-[0.08em] text-stamp-ink tabular-nums",
+                  arrivals > 0 && "animate-[badge-squash_720ms_ease-out] motion-reduce:animate-none",
+                )}
+              >
+                {unread.size} new
+              </span>
             </span>
-          </span>
-        )}
+          )}
+        </div>
       </header>
 
       {mails === null ? (
@@ -101,7 +101,7 @@ export function InboxList({ mails, unread, arrivals, selectedId, onSelect, onDel
                   aria-current={selected || undefined}
                   data-selected={selected ? "true" : "false"}
                   className={cn(
-                    "t-row flex w-full gap-3 border-b border-line-subtle py-3 pr-4 pl-4 text-left outline-offset-[-2px]",
+                    "t-row flex w-full gap-3 border-b border-line-subtle px-4 py-3.5 text-left focus-visible:shadow-[inset_0_0_0_2px_var(--stamp)] focus-visible:outline-none",
                     selected ? "bg-desk" : "bg-transparent",
                   )}
                 >
@@ -121,7 +121,7 @@ export function InboxList({ mails, unread, arrivals, selectedId, onSelect, onDel
                       </span>
                       <Ago
                         time={mail.receivedAt}
-                        className="t-row-meta ml-auto shrink-0 font-mono text-[10.5px] text-ink-3 tabular-nums"
+                        className="t-row-meta ml-auto shrink-0 font-mono text-[11px] text-ink-3 tabular-nums"
                       />
                     </span>
                     <span className={cn("mt-0.5 flex items-center gap-1.5 text-[13.5px]", isUnread ? "text-ink" : "text-ink-2")}>
@@ -138,7 +138,7 @@ export function InboxList({ mails, unread, arrivals, selectedId, onSelect, onDel
                   onClick={() => onDelete(mail.id)}
                   aria-label={`Delete message from ${senderLabel(mail.from)}`}
                   title="Delete (⌫)"
-                  className="t-row-action t-press-icon t-hover-danger t-touch-target absolute top-2 right-2 grid size-7 place-items-center rounded-md text-ink-3"
+                  className="t-row-action t-press-icon t-hover-danger t-touch-target absolute top-2.5 right-2.5 grid size-7 place-items-center rounded-md text-ink-3"
                 >
                   <Trash size={15} />
                 </button>
@@ -223,7 +223,7 @@ function FilterTabs({
           filter === "unread" ? "text-ink" : "t-hover-ink text-ink-3",
         )}
       >
-        Unread{unreadCount > 0 ? ` (${unreadCount})` : ""}
+        Unread
       </button>
     </div>
   );

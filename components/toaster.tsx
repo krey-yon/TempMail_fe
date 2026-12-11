@@ -142,7 +142,7 @@ function ToastPill({ toast, onDismiss }: { toast: Toast; onDismiss: (id: number)
         aria-label="Dismiss notification"
         className={cn(
           "t-press-icon t-touch-target grid size-6 shrink-0 place-items-center rounded-full",
-          isError ? "text-stamp-ink/80 hover:bg-black/15 hover:text-stamp-ink" : "t-hover-desk text-ink-3",
+          isError ? "t-hover-toast-error text-stamp-ink/80" : "t-hover-desk text-ink-3",
         )}
       >
         <X size={13} weight="bold" />

@@ -44,7 +44,7 @@ export function Reader({ mail, address, hasMail, onBack, onDelete, onCopy }: Pro
           </div>
           <div className="hidden text-right sm:block">
             <Ago time={mail.receivedAt} className="block font-mono text-[11px] text-ink-2 tabular-nums" />
-            <p className="font-mono text-[10.5px] text-ink-3 tabular-nums" suppressHydrationWarning>
+            <p className="font-mono text-[11px] text-ink-3 tabular-nums" suppressHydrationWarning>
               {fullDate(mail.receivedAt)}
             </p>
           </div>
@@ -60,7 +60,7 @@ export function Reader({ mail, address, hasMail, onBack, onDelete, onCopy }: Pro
         </div>
         <h2
           data-morph="subject"
-          className="mt-3 line-clamp-2 font-display text-[clamp(1.35rem,2.4vw,1.9rem)] leading-[1.15] tracking-[-0.01em] text-balance"
+          className="mt-3 line-clamp-2 font-display text-[clamp(1.35rem,2.4vw,1.9rem)] leading-[1.15] tracking-[-0.01em] break-words text-balance"
         >
           {mail.subject ?? <em className="text-ink-3">No subject</em>}
         </h2>
@@ -174,12 +174,12 @@ function EmptyReader({ address, hasMail, onCopy }: { address: string; hasMail: b
       <Postmark className="animate-stamp mb-6 w-52 text-ink-3 opacity-60 [--tilt:-8deg] short:mb-3 short:w-40" />
       {hasMail ? (
         <>
-          <h2 className="font-display text-3xl text-balance">Pick a letter.</h2>
+          <h2 className="font-display text-3xl leading-tight text-balance">Pick a letter.</h2>
           <p className="mt-2 text-sm text-pretty text-ink-2">Choose a message on the left to read it here.</p>
         </>
       ) : (
         <>
-          <h2 className="font-display text-3xl text-balance">Your address is live.</h2>
+          <h2 className="font-display text-3xl leading-tight text-balance">Your address is live.</h2>
           <p className="mt-2 max-w-sm text-sm leading-relaxed text-pretty text-ink-2">
             Anything sent to <span className="font-mono text-ink">{address}</span> lands here. We check every ten seconds.
           </p>

@@ -71,7 +71,7 @@ export function DocumentPage({ eyebrow, title, updated, children }: Props) {
 
 export function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="mt-9">
+    <section className="mt-8">
       <h2 className="font-display text-[1.6rem] leading-tight text-balance text-ink">{title}</h2>
       <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-pretty text-ink-2 [&_a]:text-ink [&_a]:underline [&_a]:decoration-stamp/60 [&_a]:underline-offset-2 [&_a]:transition-colors [&_a]:hover:decoration-stamp [&_strong]:font-semibold [&_strong]:text-ink">
         {children}

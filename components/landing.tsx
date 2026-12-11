@@ -211,15 +211,16 @@ export function Landing() {
               <button
                 type="submit"
                 disabled={pending || !turnstileToken}
+                aria-busy={pending || undefined}
                 title={turnstileToken ? undefined : "Complete the verification check first"}
-                className="t-press t-hover-primary btn-primary-stamp group inline-grid h-12 w-full items-center justify-center self-start rounded-xl pr-[18px] pl-5 text-[15px] font-medium disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                className="t-press t-hover-primary t-hover-nudge-right btn-primary-stamp group inline-grid h-12 w-full items-center justify-center self-start rounded-xl pr-[18px] pl-5 text-[15px] font-medium disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
               >
                 <span
                   data-visible={!pending ? "true" : "false"}
                   className="t-icon-swap gap-2"
                 >
                   <span>Open inbox</span>
-                  <ArrowRight size={17} className="t-nudge-icon t-hover-nudge-right transition-transform group-hover:translate-x-0.5" />
+                  <ArrowRight size={17} className="t-nudge-icon" />
                 </span>
                 <span
                   data-visible={pending ? "true" : "false"}
