@@ -138,6 +138,13 @@ export default function RootLayout({
           data-website-id="44045f08-7746-4801-bb4b-a94bd052a28a"
           strategy="afterInteractive"
         />
+        <Script
+          defer
+          crossOrigin="anonymous"
+          referrerPolicy="origin"
+          src="https://aira.kreyon.in/visit.js"
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   );
