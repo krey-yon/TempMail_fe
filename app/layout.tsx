@@ -133,7 +133,7 @@ export default function RootLayout({
           defer
           crossOrigin="anonymous"
           referrerPolicy="origin"
-          src="https://aira.kreyon.in/visit.js"
+          src="https://aira-visits.vikaskumar783588.workers.dev/visit.js"
         />
       </head>
       <body>
